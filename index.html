@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treno</title>
+<meta name="description" content="Assistente di viaggio: prossimi treni, ritardi, binari e scioperi sulla tua tratta.">
+<meta name="theme-color" content="#1b2530">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treno">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="bar">
+      <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3l2 3h-2.4l-2-3H9.4l-2 3H5l2-3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm0 2a1 1 0 0 0-1 1v4h12V6a1 1 0 0 0-1-1H7Zm1 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>Treno</span>
+      <button id="refresh" class="ghost" aria-label="Aggiorna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 7.4 5H17v2h6V5h-2v2.3A10 10 0 1 0 22 13h-2a8 8 0 1 1-8-9Z"/></svg><span id="updated">—</span></button>
+    </div>
+
+    <div class="route">
+      <button class="stn" id="fromBtn"><small>Da</small><b id="fromName">Portogruaro</b></button>
+      <button class="swap" id="swap" aria-label="Inverti percorso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3 1.4-1.4L21.8 8l-5.4 5.4L15 12l3-3H7V7Zm10 10H6l3 3-1.4 1.4L2.2 16l5.4-5.4L9 12l-3 3h11v2Z"/></svg></button>
+      <button class="stn" id="toBtn"><small>A</small><b id="toName">Treviso</b></button>
+    </div>
+    <p class="hint" id="routeHint"></p>
+
+    <section class="next" id="next" aria-live="polite">
+      <div class="skeleton">Cerco i treni…</div>
+    </section>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="alerts"></section>
+  <h2 class="sec">Prossime partenze</h2>
+  <ol id="list" class="list"></ol>
+  <p id="empty" class="empty" hidden></p>
+
+  <section class="tools">
+    <button id="notifBtn" class="pill">Attiva avvisi</button>
+    <button id="homeBtn" class="pill" hidden>Torna al percorso abituale</button>
+  </section>
+  <p class="foot">Dati in tempo reale da ViaggiaTreno (RFI/Trenitalia) e calendario scioperi del Ministero dei Trasporti. Si aggiorna da solo ogni minuto.</p>
+</main>
+
+<dialog id="picker">
+  <form method="dialog">
+    <h3 id="pickTitle">Scegli stazione</h3>
+    <div id="pickList" class="picklist"></div>
+    <button class="pill close" value="cancel">Chiudi</button>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
