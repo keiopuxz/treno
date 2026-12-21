@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Treno</title>
-<meta name="description" content="Assistente di viaggio: prossimi treni, ritardi, binari e scioperi sulla tua tratta.">
-<meta name="theme-color" content="#1b2530">
+<meta name="description" content="Assistente di viaggio: prossimi treni, ritardi, binari, bus sostitutivi e scioperi sulla tua tratta.">
+<meta name="theme-color" content="#18222c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -16,14 +16,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="band">
   <div class="wrap">
     <div class="bar">
       <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3l2 3h-2.4l-2-3H9.4l-2 3H5l2-3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm0 2a1 1 0 0 0-1 1v4h12V6a1 1 0 0 0-1-1H7Zm1 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>Treno</span>
-      <button id="refresh" class="ghost" aria-label="Aggiorna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 7.4 5H17v2h6V5h-2v2.3A10 10 0 1 0 22 13h-2a8 8 0 1 1-8-9Z"/></svg><span id="updated">—</span></button>
+      <div class="baractions">
+        <button id="refresh" class="ghost" aria-label="Aggiorna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 7.4 5H17v2h6V5h-2v2.3A10 10 0 1 0 22 13h-2a8 8 0 1 1-8-9Z"/></svg><span id="updated">—</span></button>
+        <button id="bell" class="ghost icon" aria-label="Impostazioni avvisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2Zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg><i id="bellDot" hidden></i></button>
+      </div>
     </div>
 
     <div class="route">
@@ -31,7 +34,9 @@
       <button class="swap" id="swap" aria-label="Inverti percorso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3 1.4-1.4L21.8 8l-5.4 5.4L15 12l3-3H7V7Zm10 10H6l3 3-1.4 1.4L2.2 16l5.4-5.4L9 12l-3 3h11v2Z"/></svg></button>
       <button class="stn" id="toBtn"><small>A</small><b id="toName">Treviso</b></button>
     </div>
-    <p class="hint" id="routeHint"></p>
+
+    <div class="days" id="days" role="tablist" aria-label="Giorno"></div>
+    <input type="date" id="datePick" class="sr" aria-label="Scegli una data">
 
     <section class="next" id="next" aria-live="polite">
       <div class="skeleton">Cerco i treni…</div>
@@ -41,15 +46,27 @@
 
 <main class="wrap">
   <section id="alerts"></section>
-  <h2 class="sec">Prossime partenze</h2>
+
+  <div class="sechead">
+    <h2 class="sec" id="listTitle">Prossime partenze</h2>
+    <div class="seg" id="filter" role="group" aria-label="Tipo di soluzione">
+      <button data-f="all" aria-pressed="true">Tutte</button>
+      <button data-f="direct" aria-pressed="false">Dirette</button>
+      <button data-f="change" aria-pressed="false">Via Mestre</button>
+    </div>
+  </div>
   <ol id="list" class="list"></ol>
   <p id="empty" class="empty" hidden></p>
 
+  <section id="cambi">
+    <h2 class="sec">Cambi d'orario in arrivo</h2>
+    <div id="changes" class="changes"><p class="empty">Controllo i prossimi giorni…</p></div>
+  </section>
+
   <section class="tools">
-    <button id="notifBtn" class="pill">Attiva avvisi</button>
     <button id="homeBtn" class="pill" hidden>Torna al percorso abituale</button>
   </section>
-  <p class="foot">Dati in tempo reale da ViaggiaTreno (RFI/Trenitalia) e calendario scioperi del Ministero dei Trasporti. Si aggiorna da solo ogni minuto.</p>
+  <p class="foot">Orari e soluzioni da LeFrecce (Trenitalia), stato dei treni in tempo reale da ViaggiaTreno, avvisi RFI per il Veneto e calendario scioperi del Ministero dei Trasporti. Mostra solo treni regionali: diretti o con cambio a Venezia Mestre.</p>
 </main>
 
 <dialog id="picker">
@@ -60,6 +77,37 @@
   </form>
 </dialog>
 
-<script src="app.js"></script>
+<dialog id="notif">
+  <form method="dialog" id="notifForm">
+    <h3>Avvisi sul telefono</h3>
+    <p class="note" id="notifStatus"></p>
+    <fieldset>
+      <legend>Andata (casa → lavoro)</legend>
+      <label>dalle <input type="time" id="outFrom" value="06:00"></label>
+      <label>alle <input type="time" id="outTo" value="09:00"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Ritorno (lavoro → casa)</legend>
+      <label>dalle <input type="time" id="backFrom" value="16:00"></label>
+      <label>alle <input type="time" id="backTo" value="19:30"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Giorni</legend>
+      <div class="wk" id="wk"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Riepilogo serale (bus, cambi d'orario, scioperi)</legend>
+      <label>alle <input type="time" id="digest" value="20:30"></label>
+    </fieldset>
+    <div class="dlgbtns">
+      <button type="button" class="pill primary" id="notifSave">Attiva avvisi</button>
+      <button type="button" class="pill" id="notifTest" hidden>Prova</button>
+      <button type="button" class="pill" id="notifOff" hidden>Disattiva</button>
+      <button class="pill" value="cancel">Chiudi</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js?v=2"></script>
 </body>
 </html>
